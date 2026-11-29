@@ -36,6 +36,7 @@ A maintenance pass over every off-site link and the drug-status pages. No treatm
 - **Structured data corrected.** Search engines now receive the right page type for each page, its review date, and the source URLs already listed on it. The breadcrumb no longer points at a section that has no page of its own. Nothing visible changed.
 - **Review dates are now reported.** A local check lists every page's review date and flags pages older than a year, or a single date stamped across 20 or more pages. It changes nothing automatically.
 - **Citation checks fail closed.** If the checker cannot reach NCBI, the build now fails instead of silently reporting success. A local `--allow-offline` flag remains for working without a network.
+- **The weekly link check is scheduled again.** Every Monday a separate job builds the site, tests every off-site link, and opens or updates a GitHub issue if any are dead. Normal push and pull-request builds do not wait for it.
 
 ## 10 October 2026: diagrams and growth charts \{#2026-10-diagrams}
 

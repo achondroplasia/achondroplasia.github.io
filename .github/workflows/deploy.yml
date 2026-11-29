@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # Mondays 06:17 UTC: the slow off-site link sweep, separate from deploys.
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
@@ -18,6 +21,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -37,7 +41,7 @@ jobs:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -46,3 +50,57 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  external-links:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - id: check
+        continue-on-error: true
+        run: npm run check:external > /tmp/external.log 2>&1
+      - name: Open or update an issue on failure
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The scheduled external-link check failed on $(date -u +%Y-%m-%d)."
+            echo "Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo '```'
+            tail -80 /tmp/external.log
+            echo '```'
+          } > /tmp/issue.md
+          number=$(gh issue list --state open \
+            --search 'Weekly external-link check failed in:title' \
+            --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file /tmp/issue.md
+          else
+            gh issue create --title "Weekly external-link check failed" --body-file /tmp/issue.md
+          fi
+      - name: Close the issue when the check passes
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh issue list --state open \
+            --search 'Weekly external-link check failed in:title' \
+            --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue close "$number" \
+              --comment "The scheduled external-link check passes again (run ${{ github.run_id }})."
+          fi
+      - name: Fail the scheduled run after reporting
+        if: steps.check.outcome == 'failure'
+        run: exit 1
