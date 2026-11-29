@@ -27,6 +27,10 @@ const twitterDescription = page.twitterDescription ?? ogDescription;
 const ogType = isHome || slug === "404" ? "website" : "article";
 const showToc = page.toc && headings.some((h) => h.depth === 2);
 const placement = findPage(slug);
+const sectionLabel =
+  placement?.section.label ??
+  (isHome ? "Home" : slug === "about" ? "About" : slug === "updates" ? "What's new" : "Site");
+const reviewedIso = page.lastReviewed?.toISOString().slice(0, 10);
 
 const reviewed = page.lastReviewed?.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const words = (entry.body ?? "").split(/\s+/).length;
@@ -151,7 +155,13 @@ const ogImageAlt = `${site.name}: ${site.tagline}`;
   <Header current={slug} />
 
   <div class:list={["page", { "page--with-toc": showToc, "page--home": isHome }]}>
-    <main id="main" tabindex="-1" data-pagefind-body={slug === "404" ? undefined : ""}>
+    <main
+      id="main"
+      tabindex="-1"
+      data-pagefind-body={slug === "404" ? undefined : ""}
+      data-pagefind-filter={slug === "404" ? undefined : `section:${sectionLabel}`}
+      data-pagefind-meta={slug === "404" || !reviewedIso ? undefined : `reviewed:${reviewedIso}`}
+    >
       {/* Pages without a lede (the home page) open with their own hero. */}
       {page.lede && (
         <div class="page-head">
