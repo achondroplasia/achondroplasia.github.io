@@ -32,36 +32,79 @@ const reviewed = page.lastReviewed?.toLocaleDateString("en-US", { month: "long",
 const words = (entry.body ?? "").split(/\s+/).length;
 const minutes = Math.max(1, Math.round(words / 230));
 
-const jsonLd = slug !== "404" && {
+const schemaType = page.schemaType ?? "MedicalWebPage";
+const websiteId = site.url + "/#website";
+const organizationId = site.url + "/#organization";
+
+/* Every absolute source URL becomes a schema.org citation. Only URLs that are
+   already in the page's source list are used — nothing is invented. */
+const sourceUrls = [
+  ...new Set(
+    (page.sources?.items ?? [])
+      .flatMap((item) => item.match(/https?:\/\/[^\s)\]"<>]+/g) ?? [])
+      .map((u) => u.replace(/[.,;]+$/, ""))
+  ),
+];
+
+const siteLd = slug !== "404" && {
   "@context": "https://schema.org",
-  "@type": "MedicalWebPage",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": organizationId,
+      name: site.name,
+      url: site.url,
+      logo: { "@type": "ImageObject", url: site.url + "/apple-touch-icon.png" },
+      sameAs: [site.repo],
+    },
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      url: site.url + "/",
+      name: site.name,
+      inLanguage: "en",
+      publisher: { "@id": organizationId },
+    },
+  ],
+};
+
+const jsonLd = slug !== "404" && !isHome && {
+  "@context": "https://schema.org",
+  "@type": schemaType,
   name: page.title,
   description: page.description,
   url,
   inLanguage: "en",
-  audience: { "@type": "MedicalAudience", audienceType: "Patient" },
-  about: {
-    "@type": "MedicalCondition",
-    name: "Achondroplasia",
-    code: { "@type": "MedicalCode", codeValue: "Q77.4", codingSystem: "ICD-10" },
-    alternateName: "Dwarfism, achondroplastic",
-    url: "https://medlineplus.gov/genetics/condition/achondroplasia/",
-  },
-  publisher: { "@type": "Person", name: site.author, url: site.url },
-  datePublished: page.published?.toISOString().slice(0, 10),
-  dateModified: page.lastReviewed?.toISOString().slice(0, 10),
-  keywords: page.keywords,
+  isPartOf: { "@id": websiteId },
+  publisher: { "@id": organizationId },
+  ...(page.keywords ? { keywords: page.keywords } : {}),
+  ...(page.lastReviewed ? { lastReviewed: page.lastReviewed.toISOString().slice(0, 10) } : {}),
+  ...(page.published ? { datePublished: page.published.toISOString().slice(0, 10) } : {}),
+  ...(page.lastReviewed ? { dateModified: page.lastReviewed.toISOString().slice(0, 10) } : {}),
+  ...(sourceUrls.length ? { citation: sourceUrls } : {}),
+  ...(schemaType === "MedicalWebPage"
+    ? {
+        audience: { "@type": "MedicalAudience", audienceType: "Patient" },
+        specialty: "https://schema.org/Pediatric",
+        about: {
+          "@type": "MedicalCondition",
+          name: "Achondroplasia",
+          code: { "@type": "MedicalCode", codeValue: "Q77.4", codingSystem: "ICD-10" },
+          alternateName: "Dwarfism, achondroplastic",
+          url: "https://medlineplus.gov/genetics/condition/achondroplasia/",
+        },
+      }
+    : {}),
 };
 
-/* Mirrors the on-page breadcrumbs. A section has no page of its own, so it
-   points at its group in the home-page directory. */
+/* Mirrors the visible breadcrumbs: Home then the page. The section heading is
+   plain text on the page and has no URL of its own, so it is not a ListItem. */
 const breadcrumbLd = !isHome && placement && {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: site.url + "/" },
-    { "@type": "ListItem", position: 2, name: placement.section.label, item: `${site.url}/#dir-${placement.section.id}` },
-    { "@type": "ListItem", position: 3, name: page.title, item: url },
+    { "@type": "ListItem", position: 2, name: page.title, item: url },
   ],
 };
 const ogImageAlt = `${site.name}: ${site.tagline}`;
@@ -99,6 +142,7 @@ const ogImageAlt = `${site.name}: ${site.tagline}`;
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
     } catch {}
   </script>
+  {siteLd && <script type="application/ld+json" set:html={JSON.stringify(siteLd, null, 2)} />}
   {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd, null, 2)} />}
   {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd, null, 2)} />}
 </head>

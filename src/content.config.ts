@@ -24,6 +24,8 @@ const pages = defineCollection({
     lastReviewed: z.coerce.date().optional(),
     /** Date the page first went live */
     published: z.coerce.date().optional(),
+    /** schema.org type for the page node; clinical pages default to MedicalWebPage */
+    schemaType: z.enum(["MedicalWebPage", "WebPage", "WebSite"]).optional(),
     /** Show the "On this page" sidebar (built from the ## headings) */
     toc: z.boolean().default(true),
     sources: z
