@@ -35,6 +35,7 @@ A maintenance pass over every off-site link and the drug-status pages. No treatm
 - **Accessibility corrections.** Printing from dark mode now uses light colours, so the printed emergency card has black body text and a readable title. The search field has a visible focus ring, and its close button meets the 24×24 target minimum (44×44 here). The skip link moves focus into the content. The mobile-menu group labels are no longer headings, so every page's first heading is its `h1`, and the two navigation landmarks have distinct names.
 - **Structured data corrected.** Search engines now receive the right page type for each page, its review date, and the source URLs already listed on it. The breadcrumb no longer points at a section that has no page of its own. Nothing visible changed.
 - **Review dates are now reported.** A local check lists every page's review date and flags pages older than a year, or a single date stamped across 20 or more pages. It changes nothing automatically.
+- **Citation checks fail closed.** If the checker cannot reach NCBI, the build now fails instead of silently reporting success. A local `--allow-offline` flag remains for working without a network.
 
 ## 10 October 2026: diagrams and growth charts \{#2026-10-diagrams}
 

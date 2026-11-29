@@ -3,16 +3,19 @@
    with the words around the link. Fails on IDs that don't exist or whose
    title shares almost nothing with the citation text.
 
-   Usage: node scripts/check-citations.mjs            (CI)
+   Usage: node scripts/check-citations.mjs            (CI: fails closed)
           node scripts/check-citations.mjs --verbose  (show every match)
+          node scripts/check-citations.mjs --allow-offline  (local: skip on no network)
 
-   NCBI being unreachable is a warning, not a failure, so a network blip
-   never blocks a deploy. */
+   NCBI being unreachable is a failure by default, so a network blip cannot
+   turn into a green build that checked nothing. Use --allow-offline (or
+   ALLOW_OFFLINE=1) for a local run without a network. */
 import fs from "node:fs";
 import path from "node:path";
 
 const DIR = path.resolve("src/content/pages");
 const VERBOSE = process.argv.includes("--verbose");
+const ALLOW_OFFLINE = process.argv.includes("--allow-offline") || process.env.ALLOW_OFFLINE === "1";
 const MIN_OVERLAP = 0.2; // share of title words that must appear near the link
 const EXCEPTIONS = JSON.parse(fs.readFileSync(path.resolve("scripts/citation-exceptions.json"), "utf8"));
 
@@ -62,8 +65,14 @@ try {
   const ids = (db) => [...new Set(cites.filter((c) => c.db === db).map((c) => c.id))];
   titles = { pubmed: await summaries("pubmed", ids("pubmed")), pmc: await summaries("pmc", ids("pmc")) };
 } catch (e) {
-  console.warn(`⚠ Skipping citation check: ${e.message}`);
-  process.exit(0);
+  if (ALLOW_OFFLINE) {
+    console.warn(`⚠ Skipping citation check (--allow-offline): ${e.message}`);
+    process.exit(0);
+  }
+  console.error(`✗ Citation check could not reach NCBI: ${e.message}`);
+  console.error("  Failing closed so a network problem cannot hide broken citations.");
+  console.error("  For a local run without a network, use --allow-offline or ALLOW_OFFLINE=1.");
+  process.exit(1);
 }
 
 const problems = [];
