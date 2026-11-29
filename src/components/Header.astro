@@ -19,7 +19,7 @@ const nameLast = nameWords.pop();
       <span class="brand__name"><span class="brand__first">{nameWords.join(" ")}</span> <span class="brand__last">{nameLast}</span></span>
     </a>
 
-    <nav class="primary-nav" aria-label="Site">
+    <nav class="primary-nav" aria-label="Primary">
       <ul>
         {start.pages.map((p) => (
           <li><a class="nav-link" href={href(p.slug)} aria-current={here(p.slug)}>Understanding</a></li>
@@ -78,13 +78,13 @@ const nameLast = nameWords.pop();
           <Icon name="menu" class="icon-menu" />
           <Icon name="close" class="icon-close" />
         </summary>
-        <nav class="mobile-nav__panel" aria-label="Site">
+        <nav class="mobile-nav__panel" aria-label="Mobile">
           <ul>
             <li><a href="/" aria-current={here("index")}><Icon name="house" />Home</a></li>
           </ul>
           {sections.map((section) => (
             <>
-              <h2>{section.label}</h2>
+              <p class="mobile-nav__heading">{section.label}</p>
               <ul>
                 {section.pages.map((p) => (
                   <li><a href={href(p.slug)} aria-current={here(p.slug)}><Icon name={p.icon} />{p.label}</a></li>
@@ -93,7 +93,7 @@ const nameLast = nameWords.pop();
             </>
           ))}
           <div class="theme-switch" data-theme-ui hidden>
-            <h2 id="theme-switch-label">Appearance</h2>
+            <p class="mobile-nav__heading" id="theme-switch-label">Appearance</p>
             <div class="theme-switch__options" role="group" aria-labelledby="theme-switch-label">
               <button type="button" data-theme-choice="system" aria-pressed="true"><Icon name="system" size={18} />System</button>
               <button type="button" data-theme-choice="light" aria-pressed="false"><Icon name="sun" size={18} />Light</button>

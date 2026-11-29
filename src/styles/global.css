@@ -152,6 +152,8 @@ body {
   outline-offset: 2px;
   border-radius: 4px;
 }
+/* The skip link targets <main>; the page move is the feedback, not a ring. */
+main:focus { outline: none; }
 
 ::selection { background: color-mix(in srgb, var(--accent-fill) 40%, transparent); }
 
@@ -577,7 +579,7 @@ kbd {
   padding: 1rem var(--gutter) 3rem;
   animation: pop 0.14s ease-out;
 }
-.mobile-nav__panel h2 {
+.mobile-nav__panel h2, .mobile-nav__heading {
   font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 700;
@@ -651,10 +653,18 @@ kbd {
   color: var(--heading);
   font: inherit;
   font-size: 1.15rem;
-  outline: none;
+}
+.search-dialog__bar input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .search-dialog__bar input::-webkit-search-cancel-button { appearance: none; }
 .search-dialog__bar button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
   border: none;
   background: none;
   padding: 0;
@@ -1769,9 +1779,40 @@ td > :first-child { margin-top: 0; }
 
 /* ---- Print ------------------------------------------------------------------------ */
 @media print {
+  /* Printing must not inherit dark-mode colours: a family printing the
+     emergency card from a dark-themed phone needs black text on light boxes.
+     These selectors match the specificity of the dark-theme token blocks. */
+  :root,
+  :root[data-theme],
+  :root[data-theme="dark"],
+  :root:not([data-theme="light"]) {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #f2f2f2;
+    --text: #000;
+    --text-soft: #333;
+    --heading: #000;
+    --brand: #000;
+    --brand-strong: #000;
+    --brand-soft: #eee;
+    --brand-tint: #f5f5f5;
+    --accent: #5a3700;
+    --accent-soft: #fff2c7;
+    --on-accent: #2a1d00;
+    --border: #999;
+    --border-strong: #666;
+    --link: #000;
+    --focus: #000;
+    --info-bg: #ebf3fb;     --info-border: #8db6dc;     --info-ink: #1d5687;
+    --tip-bg: #edf7ef;      --tip-border: #8fc79c;      --tip-ink: #23663a;
+    --caution-bg: #fdf5e4;  --caution-border: #e0b55f;  --caution-ink: #8a5a06;
+    --danger-bg: #fdeeec;   --danger-border: #e08b81;   --danger-ink: #a3261b;
+    --danger: #b42318;
+  }
   .site-header, .site-footer, .toc, .toc-mobile, .page-nav, .breadcrumbs,
   .page-meta, .search-dialog, .skip-link, .home-search { display: none !important; }
   body { background: #fff; color: #000; font-size: 11pt; line-height: 1.5; }
+  .callout, .age-band, th, .card, .fact, .dir-card { color: #000; }
   .search-hit { background: none; box-shadow: none; padding: 0; }
   .page { padding: 0; display: block; }
   main > * { max-width: none !important; }

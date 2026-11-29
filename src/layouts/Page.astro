@@ -107,7 +107,7 @@ const ogImageAlt = `${site.name}: ${site.tagline}`;
   <Header current={slug} />
 
   <div class:list={["page", { "page--with-toc": showToc, "page--home": isHome }]}>
-    <main id="main" data-pagefind-body={slug === "404" ? undefined : ""}>
+    <main id="main" tabindex="-1" data-pagefind-body={slug === "404" ? undefined : ""}>
       {/* Pages without a lede (the home page) open with their own hero. */}
       {page.lede && (
         <div class="page-head">
