@@ -8,7 +8,8 @@
     "check:links": "node scripts/check-links.mjs",
     "preview": "astro preview",
     "check:citations": "node scripts/check-citations.mjs",
-    "check:external": "node scripts/check-external-links.mjs"
+    "check:external": "node scripts/check-external-links.mjs",
+    "check:review-dates": "node scripts/check-review-dates.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.2",
