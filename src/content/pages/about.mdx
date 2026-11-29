@@ -2,7 +2,7 @@
 title: About & Editorial Policy
 description: How the Achondroplasia Guide is written, sourced, checked, and corrected — and what it is not.
 lede: How this guide is put together, how every page is checked, and how to tell us when something is wrong.
-lastReviewed: 2026-10-05
+lastReviewed: 2026-11-29
 published: 2026-10-05
 ---
 
@@ -23,8 +23,8 @@ It is **educational, not medical advice**. It cannot replace clinicians who know
 ## How pages are checked \{#how-checked}
 
 - **Review dates.** Every page shows when its medical content was last checked against its sources.
-- **Automatic checks on every update.** Before the site is published, a build check confirms that every PubMed and PubMed Central citation links to the paper it describes. It does this by fetching each paper's real title and comparing it with the citation. Every link and section anchor inside the site is also checked. Off-site links are checked every week.
-- **Accessibility.** Pages are tested with automated accessibility tools, in both light and dark mode, and work without JavaScript.
+- **Automatic checks on every update.** Before the site is published, a build check confirms that every PubMed and PubMed Central citation links to the paper it describes. It does this by fetching each paper's real title and comparing it with the citation. Every link and section anchor inside the site is also checked. Off-site links are checked every week by a scheduled job; if any are dead it opens an issue on GitHub.
+- **Accessibility.** Pages are built and reviewed against WCAG 2.2 AA: keyboard-only use, visible focus, dark mode, print, and heading and landmark structure. We do not claim a formal accessibility audit. If something is unusable, report it on GitHub and it will be prioritised.
 - **Full reviews.** In October 2026 every page was re-checked against the current guidelines and literature. The corrections are listed on [What's new](/updates).
 
 ## Fast-moving topics \{#fast-moving}

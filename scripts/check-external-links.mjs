@@ -7,8 +7,12 @@ import path from "node:path";
 
 const DIST = path.resolve("dist");
 const CONCURRENCY = 8;
+/* Identify the checker honestly. Several government sites (FDA, Canada.ca)
+   reject browser-impersonating automated requests with a redirect to an
+   apology page or a transport error, which used to look like a dead link.
+   A descriptive UA with a contact URL gets the real status. */
 const UA =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36";
+  "achondroplasia-guide-link-check/1.0 (+https://achondroplasia.github.io; contact via GitHub issues)";
 
 /* Sites that answer a live page with an error status. GARD is a single-page
    app whose server returns 404 for every disease page, then renders it. */
