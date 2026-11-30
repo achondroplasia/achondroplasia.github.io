@@ -5,9 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  schedule:
-    # Mondays 06:17 UTC: the slow off-site link sweep, separate from deploys.
-    - cron: "17 6 * * 1"
+  # Cron disabled 29 Nov 2026 on request. The `external-links` job below is keyed
+  # to event_name == 'schedule', so with no schedule trigger it can never run.
+  # Re-enable by uncommenting the block below.
+  # schedule:
+  #   # Mondays 06:17 UTC: the slow off-site link sweep, separate from deploys.
+  #   - cron: "17 6 * * 1"
 
 permissions:
   contents: read
@@ -51,6 +54,8 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
+  # DEAD JOB: only runs on event_name == 'schedule', and the schedule trigger is
+  # commented out at the top of this file. Kept so re-enabling is a one-line change.
   external-links:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
