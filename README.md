@@ -37,14 +37,15 @@ Built with [Astro](https://astro.build) as a fully static site and hosted on Git
 | [Medical Library](src/content/pages/medical-library.mdx) | Digests of every major clinical guideline and key paper |
 | [Glossary](src/content/pages/glossary.mdx) | 120+ medical terms in plain English |
 
-## Treatment status (September 2026)
+## Treatment status (December 2026)
 
 | Drug | Status |
 |------|--------|
 | Vosoritide (Voxzogo, BioMarin) | FDA approved Nov 2021; expanded to infants Oct 2023 |
 | Navepegritide (Yuviwel, Ascendis) | FDA approved Feb 27, 2026 (ages 2+) |
-| Infigratinib (BridgeBio) | Phase 3 (PROPEL 3) positive Feb 2026; NDA submitted Sept 2026 |
-| TYRA-300 / dabogratinib (Tyra Bio) | Phase 2 (BEACH301) started 2025 |
+| Infigratinib (BridgeBio) | Phase 3 (PROPEL 3) positive and published 2026; FDA Priority Review with a decision due 4 Feb 2027 |
+| TYRA-300 / dabogratinib (Tyra Bio) | Phase 2 (BEACH301) started 2025; initial data expected 2027 |
+| Lavengratinib / ABSK061 (Abbisko) | Early phase 2; seven-child, open-label preliminary results reported Sept 2026 |
 
 ## Sources
 
@@ -54,7 +55,7 @@ Content is compiled from published clinical guidelines and peer-reviewed researc
 - GeneReviews Achondroplasia chapter (revised 2026)
 - European Achondroplasia Forum guidelines (2023–2025)
 
-Every page lists its numbered sources. **This site is educational, not medical advice.**
+Clinical pages list their numbered sources; editorial and error pages are explicit exceptions. **This site is educational, not medical advice.**
 
 ## Contributing
 
@@ -85,7 +86,8 @@ sources:
 ```
 
 The schema is in [`src/content.config.ts`](src/content.config.ts), and the
-build fails if a field is missing or mistyped.
+build fails if a field has the wrong type. Clinical pages should include
+`lastReviewed` and a `sources` block; editorial and error pages may omit them.
 
 In the body:
 
