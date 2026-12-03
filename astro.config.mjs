@@ -1,7 +1,7 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import { satteri } from "@astrojs/markdown-satteri";
-import { headingIds, externalLinks, tableWrap } from "./src/plugins/content.mjs";
+import { headingIds, externalLinks, tableSemantics, tableWrap } from "./src/plugins/content.mjs";
 
 export default defineConfig({
   site: "https://achondroplasia.github.io",
@@ -12,7 +12,7 @@ export default defineConfig({
   integrations: [mdx()],
   markdown: {
     processor: satteri({
-      hastPlugins: [headingIds, externalLinks, tableWrap],
+      hastPlugins: [headingIds, externalLinks, tableSemantics, tableWrap],
       /* Keep the text exactly as written (no curly-quote conversion). */
       features: { smartPunctuation: false },
     }),

@@ -32,6 +32,50 @@ export const externalLinks = defineHastPlugin({
   },
 });
 
+/* Give Markdown medical comparison tables explicit header relationships.
+   Column scopes are always safe. Body-row headers are added only where the
+   source marks the first cell as bold. Raw MDX tables carry scopes inline. */
+export const tableSemantics = defineHastPlugin({
+  name: "table-semantics",
+  element: { filter: ["table"], visit: markTableHeaders },
+  mdxJsxFlowElement: { filter: ["table"], visit: markTableHeaders },
+});
+
+function markTableHeaders(node, ctx) {
+  const walk = (current, inHead = false) => {
+    if (current.tagName === "th" && inHead) ctx.setProperty(current, "scope", "col");
+    if (current.tagName === "tr") {
+      const cells = (current.children ?? []).filter((c) => c.tagName === "th" || c.tagName === "td");
+      const first = cells[0];
+      if (first?.tagName === "th") {
+        const span = Number(first.properties?.colSpan ?? 1);
+        ctx.setProperty(first, "scope", span > 1 ? "rowgroup" : "row");
+      }
+    }
+    for (const child of current.children ?? []) walk(child, inHead || current.tagName === "thead");
+  };
+  walk(node);
+
+  const bodyRows = [];
+  const collectBodyRows = (current, inBody = false) => {
+    if (current.tagName === "tr" && inBody) bodyRows.push(current);
+    for (const child of current.children ?? []) collectBodyRows(child, inBody || current.tagName === "tbody");
+  };
+  collectBodyRows(node);
+
+  for (const row of bodyRows) {
+    const first = (row.children ?? []).find((c) => c.tagName === "td");
+    if (!first) continue;
+    const marked = (first.children ?? []).some((c) => c.tagName === "strong");
+    if (!marked) continue;
+    ctx.replaceNode(first, {
+      ...first,
+      tagName: "th",
+      properties: { ...first.properties, scope: "row" },
+    });
+  }
+}
+
 /* Wide tables scroll sideways inside a wrapper instead of the whole page.
    The wrapper is focusable so keyboard users can scroll it too, and is a
    labelled region named after the section it sits in (names must be unique

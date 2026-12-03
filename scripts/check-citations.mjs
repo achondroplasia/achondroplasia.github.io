@@ -47,7 +47,10 @@ async function summaries(db, ids) {
     let res;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        res = await fetch(url, { headers: { "User-Agent": "achondroplasia-guide-citation-check" } });
+        res = await fetch(url, {
+          headers: { "User-Agent": "achondroplasia-guide-citation-check" },
+          signal: AbortSignal.timeout(20000),
+        });
         if (res.ok) break;
       } catch {}
       await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
@@ -58,6 +61,12 @@ async function summaries(db, ids) {
     await new Promise((r) => setTimeout(r, 400)); // stay under NCBI's rate limit
   }
   return out;
+}
+
+if (cites.length < 100) {
+  console.error(`✗ Citation scan found only ${cites.length} links; expected at least 100.`);
+  console.error("  This suggests a parser or content-layout regression, so the check will not report a false pass.");
+  process.exit(1);
 }
 
 let titles;

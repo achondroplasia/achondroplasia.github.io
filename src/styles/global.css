@@ -233,7 +233,7 @@ kbd {
   top: -4rem;
   z-index: 200;
   background: var(--brand-strong);
-  color: #fff;
+  color: var(--surface);
   padding: 0.6rem 1rem;
   border-radius: var(--radius-s);
   font-weight: 700;
@@ -360,6 +360,10 @@ kbd {
   border-radius: var(--radius);
   box-shadow: var(--shadow-l);
   padding: 0.6rem;
+  max-height: calc(100vh - var(--header-h) - 1.5rem);
+  max-height: calc(100dvh - var(--header-h) - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: pop 0.09s ease-out;
 }
 /* Invisible bridge over the gap under the trigger, so the pointer never
@@ -450,7 +454,7 @@ kbd {
   text-decoration: none;
   white-space: nowrap;
 }
-.urgent-link:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+.urgent-link:hover { background: var(--danger); border-color: var(--danger); color: var(--surface); }
 .urgent-link__label { display: none; }
 
 /* Theme menu: System / Light / Dark. Hidden until site.js runs. */
@@ -1720,7 +1724,7 @@ td > :first-child { margin-top: 0; }
 .path__arrow { color: var(--text-soft); transition: transform 0.15s; }
 .path:hover .path__arrow { transform: translateX(3px); color: var(--brand); }
 .path--urgent { background: var(--danger-bg); border-color: var(--danger-border); }
-.path--urgent .path__icon { background: var(--danger); color: #fff; }
+.path--urgent .path__icon { background: var(--danger); color: var(--surface); }
 .path--urgent .path__label { color: var(--danger-ink); }
 .path--urgent:hover { border-color: var(--danger); }
 

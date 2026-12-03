@@ -103,7 +103,7 @@ const jsonLd = slug !== "404" && !isHome && {
 
 /* Mirrors the visible breadcrumbs: Home then the page. The section heading is
    plain text on the page and has no URL of its own, so it is not a ListItem. */
-const breadcrumbLd = !isHome && placement && {
+const breadcrumbLd = !isHome && slug !== "404" && {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
@@ -121,6 +121,7 @@ const ogImageAlt = `${site.name}: ${site.tagline}`;
   <title>{title}</title>
   <meta name="description" content={page.description}>
   <link rel="canonical" href={url}>
+  {slug === "404" && <meta name="robots" content="noindex,follow">}
   <meta name="theme-color" content="#f7fbfb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a171c" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content={ogType}>
@@ -168,7 +169,7 @@ const ogImageAlt = `${site.name}: ${site.tagline}`;
           <nav class="breadcrumbs" aria-label="Breadcrumb" data-pagefind-ignore>
             <ol>
               <li><a href="/">Home</a></li>
-              {placement && <li>{placement.section.label}</li>}
+              <li aria-current="page">{page.title}</li>
             </ol>
           </nav>
           {placement && (
@@ -179,13 +180,11 @@ const ogImageAlt = `${site.name}: ${site.tagline}`;
           )}
           <h1 data-pagefind-meta="title">{page.heading ?? page.title}</h1>
           <p class="lede">{page.lede}</p>
-          {page.sources && (
-            <ul class="page-meta" data-pagefind-ignore>
-              {reviewed && <li><Icon name="reviewed" size={17} /> Reviewed {reviewed}</li>}
-              <li><Icon name="clock" size={17} /> {minutes} min read</li>
-              <li><Icon name="sources" size={17} /> <a href="#sources">{page.sources.items.length} sources</a></li>
-            </ul>
-          )}
+          <ul class="page-meta" data-pagefind-ignore>
+            {reviewed && <li><Icon name="reviewed" size={17} /> Reviewed {reviewed}</li>}
+            <li><Icon name="clock" size={17} /> {minutes} min read</li>
+            {page.sources && <li><Icon name="sources" size={17} /> <a href="#sources">{page.sources.items.length} sources</a></li>}
+          </ul>
         </div>
       )}
       {showToc && <Toc headings={headings} variant="inline" hasSources={!!page.sources} />}

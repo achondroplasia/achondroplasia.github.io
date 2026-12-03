@@ -5,19 +5,37 @@
 
 /* ---- Menus ------------------------------------------------------------- */
 const menus = [...document.querySelectorAll(".nav-group, .mobile-nav, .theme-menu")];
+const mobileNav = document.querySelector(".mobile-nav");
+const mobileCovered = [...document.querySelectorAll(".page, .site-footer")];
+
+const syncMobileNav = () => {
+  const open = !!mobileNav?.open;
+  document.documentElement.style.overflow = open ? "hidden" : "";
+  // The drawer covers the document visually; keep keyboard and screen-reader
+  // navigation out of that covered content until the drawer closes.
+  for (const el of mobileCovered) el.inert = open;
+};
 
 const closeMenus = (except) => {
   for (const m of menus) if (m !== except) m.open = false;
+  syncMobileNav();
 };
 
 for (const menu of menus) {
   menu.addEventListener("toggle", () => {
     if (menu.open) closeMenus(menu);
-    if (menu.classList.contains("mobile-nav")) {
-      document.documentElement.style.overflow = menu.open ? "hidden" : "";
-    }
+    if (menu.classList.contains("mobile-nav")) syncMobileNav();
   });
 }
+
+// Do not let Tab move from the last drawer control into the obscured page.
+mobileNav?.addEventListener("focusout", (e) => {
+  const next = e.relatedTarget ?? document.activeElement;
+  if (next && !mobileNav.contains(next)) mobileNav.open = false;
+});
+matchMedia("(min-width: 76rem)").addEventListener("change", (e) => {
+  if (e.matches && mobileNav) mobileNav.open = false;
+});
 
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".nav-group, .mobile-nav, .theme-menu")) closeMenus();
@@ -197,10 +215,12 @@ for (const button of document.querySelectorAll("[data-print]")) {
 }
 
 /* ---- Search (Pagefind, loaded on first use) ------------------------------- */
+const SEARCH_QUERY_KEY = "achondroplasia-search-query";
 const dialog = document.getElementById("search-dialog");
 if (dialog) {
   const input = dialog.querySelector("input");
   const results = dialog.querySelector("#search-results");
+  const status = dialog.querySelector("#search-status");
   const initial = results.innerHTML;
   let pagefind;
   let latest = 0;
@@ -237,15 +257,19 @@ if (dialog) {
   // Pagefind reports built file paths; the site serves them without ".html".
   const clean = (url) => url.replace(/\.html(?=#|$)/, "").replace(/^\/index(?=#|$)/, "/");
 
-  // The query rides along as ?q= so the page it opens can mark the matches.
-  const link = (url, query) => {
-    const [path, hash] = clean(url).split("#");
-    return `${path}?q=${encodeURIComponent(query)}${hash ? `#${hash}` : ""}`;
-  };
+  // Result URLs stay clean: the highlight query is handed over in sessionStorage
+  // when a result is selected, so medical searches never enter HTTP request logs.
+  const link = (url) => clean(url);
   // Pagefind lists a page's sections in page order; rank them by how well they match.
   const score = (s) => (s.weighted_locations || []).reduce((sum, l) => sum + l.balanced_score, 0);
 
-  const render = (items, query) => {
+  const render = (items, query, total) => {
+    results.setAttribute("aria-busy", "false");
+    status.textContent = items.length
+      ? total > items.length
+        ? `${items.length} of ${total} matching pages shown.`
+        : `${total} matching ${total === 1 ? "page" : "pages"}.`
+      : "No matching pages.";
     if (!items.length) {
       results.innerHTML = `<p class="search-dialog__status">No pages mention “${escape(query)}”. Try a simpler word, or browse the <a href="/glossary">glossary</a>.</p>`;
       return;
@@ -263,11 +287,11 @@ if (dialog) {
             .slice(0, 3)
             .map(
               (s) =>
-                `<li><a class="search-result" href="${link(s.url, query)}"><span class="search-result__title">${escape(s.title)}</span><span class="search-result__excerpt">${s.excerpt}</span></a></li>`
+                `<li><a class="search-result" href="${link(s.url)}"><span class="search-result__title">${escape(s.title)}</span><span class="search-result__excerpt">${s.excerpt}</span></a></li>`
             )
             .join("");
           const where = best ? `<span class="search-result__where">${escape(best.title)}</span>` : "";
-          return `<li><a class="search-result" href="${link(best?.url ?? r.url, query)}"><span class="search-result__title">${escape(r.meta.title || "")}</span>${where}<span class="search-result__excerpt">${best?.excerpt ?? r.excerpt}</span></a>${subs ? `<ol class="search-subresults">${subs}</ol>` : ""}</li>`;
+          return `<li><a class="search-result" href="${link(best?.url ?? r.url)}"><span class="search-result__title">${escape(r.meta.title || "")}</span>${where}<span class="search-result__excerpt">${best?.excerpt ?? r.excerpt}</span></a>${subs ? `<ol class="search-subresults">${subs}</ol>` : ""}</li>`;
         })
         .join("") +
       "</ol>";
@@ -275,37 +299,65 @@ if (dialog) {
 
   let timer;
   input.addEventListener("input", () => {
+    const id = ++latest; // invalidate older requests immediately, not after the debounce
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const query = input.value.trim();
-      const id = ++latest;
       if (!query) {
+        results.setAttribute("aria-busy", "false");
+        status.textContent = "";
         results.innerHTML = initial;
         return;
       }
+      results.setAttribute("aria-busy", "true");
+      status.textContent = "Searching…";
       if (!results.querySelector("ol")) results.innerHTML = '<p class="search-dialog__status">Searching…</p>';
       try {
         const search = await (await loadPagefind()).search(query);
         const items = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
-        if (id === latest) render(items, query);
+        if (id === latest) render(items, query, search.results.length);
       } catch {
+        if (id !== latest) return;
         pagefind = undefined; // let the next keystroke retry, e.g. after a dropped connection
+        results.setAttribute("aria-busy", "false");
+        status.textContent = "Search is unavailable.";
         results.innerHTML =
           '<p class="search-dialog__status">Search is unavailable here. (The search index is built with <code>npm run build</code>.)</p>';
       }
     }, 120);
   });
 
-  // Close the dialog when a result on the same page is chosen.
   results.addEventListener("click", (e) => {
-    if (e.target.closest("a")) dialog.close();
+    const anchor = e.target.closest("a");
+    const result = e.target.closest("a.search-result");
+    if (result) {
+      try {
+        const query = input.value.trim();
+        if (query) sessionStorage.setItem(SEARCH_QUERY_KEY, query);
+      } catch {}
+
+      const url = new URL(result.href, location.href);
+      const plainClick = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+      if (plainClick && url.origin === location.origin && url.pathname === location.pathname && url.search === location.search) {
+        // A hash-only navigation would not run the destination highlighter again.
+        // Reload the clean URL once; sessionStorage carries the query, not HTTP.
+        e.preventDefault();
+        history.pushState(history.state, "", url);
+        location.reload();
+        return;
+      }
+    }
+    if (anchor) dialog.close();
   });
 }
 
-/* ---- Search hits (a result opened with ?q=) ----------------------------------- */
+/* ---- Search hits (a result selected in this tab) ------------------------------ */
 {
-  const params = new URLSearchParams(location.search);
-  const query = params.get("q");
+  let query = "";
+  try {
+    query = sessionStorage.getItem(SEARCH_QUERY_KEY) || "";
+    sessionStorage.removeItem(SEARCH_QUERY_KEY);
+  } catch {}
   const body = document.querySelector("[data-pagefind-body]");
   if (query && body) {
     // Search matches word forms ("study" finds "studies"), so trim common endings
@@ -358,9 +410,5 @@ if (dialog) {
         requestAnimationFrame(() => first.scrollIntoView({ block: "center", behavior: "instant" }));
       }
     }
-    // Keep the address clean for sharing and bookmarking.
-    params.delete("q");
-    const rest = params.toString();
-    history.replaceState(history.state, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
   }
 }

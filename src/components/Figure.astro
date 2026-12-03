@@ -16,14 +16,14 @@ const { caption, credit, details = "Text description" } = Astro.props;
 ---
 <figure class="figure">
   <div class="figure__art"><slot /></div>
-  <figcaption class="figure__caption">
-    <span set:html={inlineMarkdown(caption)} />
-    {credit && <span class="figure__credit" set:html={inlineMarkdown(credit)} />}
-  </figcaption>
   {Astro.slots.has("details") && (
     <details class="figure__details">
       <summary>{details}</summary>
       <slot name="details" />
     </details>
   )}
+  <figcaption class="figure__caption">
+    <span set:html={inlineMarkdown(caption)} />
+    {credit && <span class="figure__credit" set:html={inlineMarkdown(credit)} />}
+  </figcaption>
 </figure>
