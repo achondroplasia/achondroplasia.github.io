@@ -59,6 +59,7 @@ export const sections: Section[] = [
     pages: [
       { slug: "daily-living", label: "Everyday life", icon: "house", hint: "Home, car, clothing, travel, assistive tech" },
       { slug: "career", label: "Careers & work", icon: "briefcase", hint: "Rights, accommodations, disclosure" },
+      { slug: "disability-certificate", label: "Disability certificate & UDID", icon: "clipboard", hint: "Certificate, 40% line, benefits by country" },
       { slug: "wellbeing", label: "Wellbeing & community", icon: "heart", hint: "Mental health, family, support groups" },
       { slug: "international", label: "Global resources", icon: "globe", hint: "Drug access and specialist centers by country" },
       { slug: "research", label: "Research & trials", icon: "flask", hint: "Finding and judging clinical trials" },
